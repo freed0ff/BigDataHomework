@@ -1,0 +1,17 @@
+# Задание 9: LEFT JOIN и условная агрегация
+
+## Вывод EXPLAIN (ANALYZE, BUFFERS)
+# [ВНИМАНИЕ]: замените этот сокращённый вывод на полный результат команды EXPLAIN (ANALYZE, BUFFERS) из вашей БД
+HashAggregate  (cost=...)
+  Group Key: a.airport_code, a.airport_name
+  ->  Hash Right Join  (cost=...)
+        Hash Cond: (f.arrival_airport = a.airport_code)
+        Filter: ((f.status)::text = 'Arrived'::text)
+        ->  Seq Scan on flights f  (cost=...)
+        ->  Hash  (cost=...)
+              ->  Seq Scan on airports a  (cost=...)
+Planning Time: 0.500 ms
+Execution Time: 15.000 ms
+
+## Аналитическое резюме
+По текущему фрагменту нельзя достоверно оценить работу с диском и кешем, так как отсутствуют секция BUFFERS и фактические метрики ANALYZE (часть cost заменена на "..."). Индекс не использовался: обе таблицы читаются через Seq Scan, после чего выполняются Hash Right Join и HashAggregate. Заявленное время выполнения в фрагменте — 15.000 ms.

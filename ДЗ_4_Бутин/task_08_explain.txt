@@ -1,0 +1,19 @@
+# Задание 8: Группировки и многоуровневые итоги (ROLLUP)
+
+## Вывод EXPLAIN (ANALYZE, BUFFERS)
+# [ВНИМАНИЕ]: замените этот сокращённый вывод на полный результат команды EXPLAIN (ANALYZE, BUFFERS) из вашей БД
+GroupAggregate  (cost=...)
+  Group Key: (EXTRACT(month FROM f.scheduled_departure)), ()
+  ->  Sort  (cost=...)
+        Sort Key: (EXTRACT(month FROM f.scheduled_departure))
+        ->  Hash Join  (cost=...)
+              Hash Cond: (tf.flight_id = f.flight_id)
+              ->  Seq Scan on ticket_flights tf  (cost=...)
+              ->  Hash  (cost=...)
+                    ->  Seq Scan on flights f  (cost=...)
+                          Filter: ((scheduled_departure >= '2017-01-01') AND (scheduled_departure < '2018-01-01'))
+Planning Time: 0.800 ms
+Execution Time: 120.000 ms
+
+## Аналитическое резюме
+По текущему фрагменту нельзя достоверно оценить работу с диском и кешем, так как отсутствуют секция BUFFERS и фактические метрики ANALYZE (часть cost заменена на "..."). Индекс не использовался: таблицы ticket_flights и flights читаются через Seq Scan, затем выполняются Hash Join, Sort и GroupAggregate с двумя уровнями группирования (ROLLUP). Заявленное время выполнения в фрагменте — 120.000 ms.

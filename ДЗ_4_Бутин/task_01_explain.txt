@@ -1,0 +1,18 @@
+# Задание 1: Выполненные рейсы из московских аэропортов за август 2017 года
+
+## Вывод EXPLAIN (ANALYZE, BUFFERS)
+Sort  (cost=2303.68..2307.31 rows=1453 width=19) (actual time=5.435..5.575 rows=1913 loops=1)
+  Sort Key: actual_departure
+  Sort Method: quicksort  Memory: 138kB
+  Buffers: shared hit=835
+  ->  Seq Scan on flights  (cost=0.00..2227.36 rows=1453 width=19) (actual time=0.013..5.019 rows=1913 loops=1)
+        Filter: ((actual_departure >= '2017-08-01 00:00:00+00'::timestamp with time zone) AND (actual_departure < '2017-09-01 00:00:00+00'::timestamp with time zone) AND ((status)::text = 'Arrived'::text) AND (departure_airport = ANY ('{SVO,DME,VKO}'::bpchar[])))
+        Rows Removed by Filter: 63751
+        Buffers: shared hit=832
+Planning:
+  Buffers: shared hit=70
+Planning Time: 0.261 ms
+Execution Time: 5.664 ms
+
+## Аналитическое резюме
+Запрос работал полностью из кеша (Buffers: shared hit=835, на планирование — shared hit=70), обращений к диску не зафиксировано. Индекс не использовался: выполнено последовательное сканирование таблицы flights (Seq Scan) с фильтрацией 63 751 строки и сортировкой в памяти (quicksort, 138 kB). Итоговое время выполнения составило 5.664 ms для 1 913 строк.
